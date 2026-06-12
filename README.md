@@ -11,7 +11,7 @@ A small static GitHub Pages tool for previewing Japanese text with different fon
 
 ## Usage
 
-Open `index.html`, adjust the text and style controls, then use **Open** or **Copy** to share the generated `preview.html` URL.
+Open `index.html`, adjust the text and style controls, then use **Open**, **Copy**, or **ポップアップで開く** to view or share the generated `preview.html` URL. The popup action opens the same generated URL in a separate resizable browser window.
 
 Supported query parameters:
 

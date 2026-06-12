@@ -6,9 +6,12 @@
   const displayUrl = document.getElementById("displayUrl");
   const openUrl = document.getElementById("openUrl");
   const copyUrl = document.getElementById("copyUrl");
+  const popupUrl = document.getElementById("popupUrl");
   const copyStatus = document.getElementById("copyStatus");
   const size = document.getElementById("size");
   const sizeNumber = document.getElementById("sizeNumber");
+  const POPUP_WIDTH = 1024;
+  const POPUP_HEIGHT = 768;
 
   function setFormValues(settings) {
     form.elements.text.value = settings.text;
@@ -65,10 +68,35 @@
     }
   }
 
+  function openPopup() {
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - POPUP_WIDTH) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - POPUP_HEIGHT) / 2));
+    const features = [
+      `width=${POPUP_WIDTH}`,
+      `height=${POPUP_HEIGHT}`,
+      `left=${left}`,
+      `top=${top}`,
+      "resizable=yes",
+      "scrollbars=yes",
+      "popup=yes"
+    ].join(",");
+    const popup = window.open(displayUrl.value, "fontPreviewPopup", features);
+
+    if (!popup) {
+      copyStatus.textContent = "ポップアップがブロックされました。ブラウザの設定を確認してください。";
+      return;
+    }
+
+    popup.opener = null;
+    popup.focus();
+    copyStatus.textContent = "ポップアップを開きました。";
+  }
+
   setFormValues(FontPreview.parseParams(window.location.search));
   update();
 
   form.addEventListener("input", update);
   form.addEventListener("change", update);
   copyUrl.addEventListener("click", copyDisplayUrl);
+  popupUrl.addEventListener("click", openPopup);
 })();

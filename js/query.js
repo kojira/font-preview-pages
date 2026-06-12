@@ -10,7 +10,9 @@
     bg: "#f8fafc",
     align: "center",
     lineHeight: 1.2,
-    letterSpacing: 0
+    letterSpacing: 0,
+    marquee: false,
+    marqueeDuration: 12
   };
 
   const FONT_FALLBACK = '"Hiragino Maru Gothic Pro", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif';
@@ -46,6 +48,10 @@
     }
     if (params.has("lineHeight")) settings.lineHeight = clampNumber(params.get("lineHeight"), 0.8, 2.5, DEFAULTS.lineHeight);
     if (params.has("letterSpacing")) settings.letterSpacing = clampNumber(params.get("letterSpacing"), -0.2, 1.5, DEFAULTS.letterSpacing);
+    if (params.has("marquee")) settings.marquee = params.get("marquee") === "1";
+    if (params.has("marqueeDuration")) {
+      settings.marqueeDuration = clampNumber(params.get("marqueeDuration"), 4, 60, DEFAULTS.marqueeDuration);
+    }
 
     return settings;
   }
@@ -62,6 +68,8 @@
     params.set("align", settings.align);
     params.set("lineHeight", String(settings.lineHeight));
     params.set("letterSpacing", String(settings.letterSpacing));
+    params.set("marquee", settings.marquee ? "1" : "0");
+    params.set("marqueeDuration", String(settings.marqueeDuration));
     url.search = params.toString();
     return url.toString();
   }
@@ -72,7 +80,6 @@
   }
 
   function applyPreviewStyles(element, settings) {
-    element.textContent = settings.text || " ";
     element.style.fontFamily = fontStack(settings.font);
     element.style.fontSize = `${settings.size}px`;
     element.style.fontWeight = settings.weight;
@@ -84,11 +91,71 @@
     element.style.justifyContent = settings.align === "center" ? "center" : settings.align === "right" ? "flex-end" : "flex-start";
   }
 
+  function isSingleLineText(text) {
+    return !String(text || "").includes("\n");
+  }
+
+  function canUseMarquee(settings) {
+    return Boolean(settings.marquee && settings.text && isSingleLineText(settings.text));
+  }
+
+  function clearPreviewContent(element) {
+    if (!element) return;
+    element.textContent = "";
+    element.classList.remove("is-marquee");
+    element.style.removeProperty("--marquee-start");
+    element.style.removeProperty("--marquee-end");
+    element.style.removeProperty("--marquee-duration");
+  }
+
+  function renderStaticPreview(element, settings) {
+    clearPreviewContent(element);
+    element.textContent = settings.text || " ";
+  }
+
+  function renderMarqueePreview(element, settings) {
+    clearPreviewContent(element);
+    element.classList.add("is-marquee");
+
+    const viewport = document.createElement("div");
+    const content = document.createElement("div");
+
+    viewport.className = "marquee-viewport";
+    content.className = "marquee-content";
+    content.textContent = settings.text;
+    viewport.appendChild(content);
+    element.appendChild(viewport);
+
+    const viewportWidth = viewport.clientWidth || element.clientWidth;
+    const contentWidth = Math.ceil(content.scrollWidth);
+
+    if (!viewportWidth || !contentWidth || contentWidth <= viewportWidth) {
+      renderStaticPreview(element, settings);
+      return;
+    }
+
+    element.style.justifyContent = "flex-start";
+    element.style.setProperty("--marquee-start", `${viewportWidth}px`);
+    element.style.setProperty("--marquee-end", `${-contentWidth}px`);
+    element.style.setProperty("--marquee-duration", `${settings.marqueeDuration}s`);
+  }
+
+  function renderPreview(element, settings) {
+    applyPreviewStyles(element, settings);
+    if (canUseMarquee(settings)) {
+      renderMarqueePreview(element, settings);
+      return;
+    }
+    renderStaticPreview(element, settings);
+  }
+
   window.FontPreview = {
     DEFAULTS,
     parseParams,
     buildPreviewUrl,
     applyPreviewStyles,
+    renderPreview,
+    canUseMarquee,
     clampNumber,
     normalizeHex
   };

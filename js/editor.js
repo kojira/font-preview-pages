@@ -24,6 +24,8 @@
     form.elements.align.value = settings.align;
     form.elements.lineHeight.value = settings.lineHeight;
     form.elements.letterSpacing.value = settings.letterSpacing;
+    form.elements.marquee.checked = settings.marquee;
+    form.elements.marqueeDuration.value = settings.marqueeDuration;
   }
 
   function readFormValues() {
@@ -37,7 +39,9 @@
       bg: FontPreview.normalizeHex(form.elements.bg.value, FontPreview.DEFAULTS.bg),
       align: form.elements.align.value,
       lineHeight: FontPreview.clampNumber(form.elements.lineHeight.value, 0.8, 2.5, FontPreview.DEFAULTS.lineHeight),
-      letterSpacing: FontPreview.clampNumber(form.elements.letterSpacing.value, -0.2, 1.5, FontPreview.DEFAULTS.letterSpacing)
+      letterSpacing: FontPreview.clampNumber(form.elements.letterSpacing.value, -0.2, 1.5, FontPreview.DEFAULTS.letterSpacing),
+      marquee: form.elements.marquee.checked,
+      marqueeDuration: FontPreview.clampNumber(form.elements.marqueeDuration.value, 4, 60, FontPreview.DEFAULTS.marqueeDuration)
     };
   }
 
@@ -52,7 +56,7 @@
     if (document.activeElement === sizeNumber) size.value = Math.min(size.max, Math.max(size.min, Number(sizeNumber.value) || size.min));
 
     const settings = readFormValues();
-    FontPreview.applyPreviewStyles(preview, settings);
+    FontPreview.renderPreview(preview, settings);
     syncUrl(settings);
     copyStatus.textContent = "";
   }
@@ -99,4 +103,8 @@
   form.addEventListener("change", update);
   copyUrl.addEventListener("click", copyDisplayUrl);
   popupUrl.addEventListener("click", openPopup);
+  window.addEventListener("resize", update);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(update);
+  }
 })();

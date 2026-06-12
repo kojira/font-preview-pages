@@ -127,6 +127,10 @@ h1 {
   gap: 7px;
 }
 
+.checkbox-field {
+  align-content: start;
+}
+
 .field-full {
   grid-column: 1 / -1;
 }
@@ -163,6 +167,13 @@ input[type="color"] {
 
 input[type="range"] {
   padding: 0;
+  accent-color: var(--accent);
+}
+
+.checkbox-field input[type="checkbox"] {
+  width: 22px;
+  min-height: 22px;
+  margin: 2px 0 0;
   accent-color: var(--accent);
 }
 
@@ -211,6 +222,7 @@ input[type="range"] {
   padding: clamp(24px, 5vw, 64px);
   display: flex;
   align-items: center;
+  overflow: hidden;
 }
 
 .display-page {
@@ -222,6 +234,34 @@ input[type="range"] {
   padding: clamp(20px, 6vw, 72px);
   display: flex;
   align-items: center;
+  overflow: hidden;
+}
+
+.preview-text.is-marquee,
+.display-preview.is-marquee {
+  white-space: normal;
+}
+
+.marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.marquee-content {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  animation: marquee-slide var(--marquee-duration, 12s) linear infinite;
+}
+
+@keyframes marquee-slide {
+  from {
+    transform: translate3d(var(--marquee-start, 100%), 0, 0);
+  }
+
+  to {
+    transform: translate3d(var(--marquee-end, -100%), 0, 0);
+  }
 }
 
 @media (max-width: 840px) {
